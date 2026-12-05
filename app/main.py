@@ -115,10 +115,10 @@ def show_graph(data, predictions, test):
     neighborhood = nx.ego_graph(graph, tx, radius=hops)
     labels = data.set_index('txId')['label']
     colors = {1: 'tab:red', 0: 'tab:blue', -1: 'lightgray'}
-    fig, ax = plt.subplots(figsize=(7, 4.5))
+    fig, ax = plt.subplots(figsize=(12, 7))
     pos = nx.spring_layout(neighborhood, seed=SEED)
     nx.draw_networkx_edges(neighborhood, pos, ax=ax, edge_color='#bbbbbb')
-    nx.draw_networkx_nodes(neighborhood, pos, ax=ax, node_color=[colors[labels[n]] for n in neighborhood], node_size=[160 if n == tx else 50 for n in neighborhood], edgecolors=['black' if n == tx else 'none' for n in neighborhood])
+    nx.draw_networkx_nodes(neighborhood, pos, ax=ax, node_color=[colors[labels[n]] for n in neighborhood], node_size=[300 if n == tx else 90 for n in neighborhood], edgecolors=['black' if n == tx else 'none' for n in neighborhood])
     ax.axis('off')
     st.pyplot(fig)
 
@@ -131,6 +131,9 @@ def show_graph(data, predictions, test):
     st.dataframe(neighbors.sort_values('hop'), hide_index=True)
 
 def main():
+    # use the full width of the screen
+    st.set_page_config(page_title='Crypto Financial Crime Detection', layout='wide')
+
     # load the data and pred
     data = load_data()
     predictions = predict_all()
