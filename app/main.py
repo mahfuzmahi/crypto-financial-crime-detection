@@ -1,11 +1,13 @@
 import pandas as pd
+import networkx as nx
 import matplotlib.pyplot as plt
 import streamlit as st
 
 from sklearn.metrics import precision_score, recall_score, f1_score, average_precision_score, confusion_matrix, precision_recall_curve
 
+from src.config import SEED
 from src.graph_data import TRAIN_END, VAL_END
-from app.load import THRESHOLDS, load_data, predict_all
+from app.load import THRESHOLDS, load_data, predict_all, top_features, load_graph
 
 def get_scores(labels, probabilities, threshold):
     # eval the illicit class
@@ -19,14 +21,14 @@ def get_scores(labels, probabilities, threshold):
     }
 
 def show_data(data):
-    # count the labelled transactions per time step
-    labelled = data[data['label'] >= 0]
-    counts = pd.crosstab(labelled['time_step'], labelled['label'])
+    # count the labeled transactions per time step
+    labeled = data[data['label'] >= 0]
+    counts = pd.crosstab(labeled['time_step'], labeled['label'])
     fig, ax = plt.subplots(figsize=(8, 3.5))
     ax.bar(counts.index, counts[0], label='licit')
     ax.bar(counts.index, counts[1], bottom=counts[0], label='illicit', color='tab:red')
-    ax.axvline(TRAIN_END + 0.5, color='grey', linestyle='--', linewidth=1)
-    ax.axvline(VAL_END + 0.5, color='grey', linestyle='--', linewidth=1)
+    ax.axvline(TRAIN_END + 0.5, color='gray', linestyle='--', linewidth=1)
+    ax.axvline(VAL_END + 0.5, color='gray', linestyle='--', linewidth=1)
     ax.set_xlabel('time step')
     ax.set_ylabel('transactions')
     ax.legend()
@@ -91,13 +93,50 @@ def show_threshold(test):
     left, _ = st.columns([3, 2])
     left.pyplot(fig)
 
+def show_features():
+    # top features for the selected model
+    model_name = st.selectbox('Model', list(THRESHOLDS), key='features_model')
+    st.dataframe(top_features(model_name), hide_index=True)
+
+def show_graph(data, predictions, test):
+    # pick a model and one of the test transactions it flagged
+    graph = load_graph()
+    left, middle, right = st.columns([2, 2, 1])
+    model_name = left.selectbox('Model', list(THRESHOLDS), key='graph_model')
+    flagged = test[(test['model'] == model_name) & (test['prob'] >= THRESHOLDS[model_name])].copy()
+
+    # most connected first so the graph isnt just two dots
+    flagged['degree'] = [graph.degree(tx) for tx in flagged['txId']]
+    flagged = flagged.sort_values('degree', ascending=False).head(50)
+    tx = middle.selectbox('Transaction', flagged['txId'])
+    hops = right.selectbox('Hops', [1, 2], index=1)
+
+    # draw the transactions within the hops
+    neighborhood = nx.ego_graph(graph, tx, radius=hops)
+    labels = data.set_index('txId')['label']
+    colors = {1: 'tab:red', 0: 'tab:blue', -1: 'lightgray'}
+    fig, ax = plt.subplots(figsize=(7, 4.5))
+    pos = nx.spring_layout(neighborhood, seed=SEED)
+    nx.draw_networkx_edges(neighborhood, pos, ax=ax, edge_color='#bbbbbb')
+    nx.draw_networkx_nodes(neighborhood, pos, ax=ax, node_color=[colors[labels[n]] for n in neighborhood], node_size=[160 if n == tx else 50 for n in neighborhood], edgecolors=['black' if n == tx else 'none' for n in neighborhood])
+    ax.axis('off')
+    st.pyplot(fig)
+
+    # list the neighbors with their label and prob
+    hops_away = nx.single_source_shortest_path_length(neighborhood, tx)
+    probs = predictions[predictions['model'] == model_name].set_index('txId')['prob']
+    neighbors = pd.DataFrame({'txId': list(hops_away), 'hop': list(hops_away.values())})
+    neighbors['label'] = neighbors['txId'].map(labels).map({1: 'illicit', 0: 'licit', -1: 'unknown'})
+    neighbors['prob'] = neighbors['txId'].map(probs).round(4)
+    st.dataframe(neighbors.sort_values('hop'), hide_index=True)
+
 def main():
     # load the data and pred
     data = load_data()
     predictions = predict_all()
     test = predictions[(predictions['label'] >= 0) & (predictions['time_step'] > VAL_END)]
     st.title('Crypto Financial Crime Detection')
-    data_tab, results_tab, threshold_tab = st.tabs(['Data', 'Results', 'Threshold'])
+    data_tab, results_tab, threshold_tab, features_tab, graph_tab = st.tabs(['Data', 'Results', 'Threshold', 'Features', 'Graph'])
 
     with data_tab:
         show_data(data)
@@ -105,6 +144,10 @@ def main():
         show_results(test)
     with threshold_tab:
         show_threshold(test)
+    with features_tab:
+        show_features()
+    with graph_tab:
+        show_graph(data, predictions, test)
 
 if __name__ == "__main__":
     main()

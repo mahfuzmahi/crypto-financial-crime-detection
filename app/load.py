@@ -24,13 +24,13 @@ def load_data():
     return data.drop(columns='class')
 
 def load_test():
-    # get the labelled test transactions
+    # get the labeled test transactions
     data = load_data()
     return data[(data['label'] >= 0) & (data['time_step'] > VAL_END)]
 
 @st.cache_resource(show_spinner=False)
 def train_models():
-    # get the labelled training transactions
+    # get the labeled training transactions
     data = load_data()
     train = data[(data['label'] >= 0) & (data['time_step'] <= TRAIN_END)]
 
@@ -60,9 +60,8 @@ def top_features(model_name, n=5):
     
     # check correlations with the class label
     data = load_data()
-    labelled = data[data['label'] >= 0]
-    corr = labelled[FEATURES].corrwith(labelled['label'])
-
+    labeled = data[data['label'] >= 0]
+    corr = labeled[FEATURES].corrwith(labeled['label'])
     results = pd.DataFrame({
         'feature': FEATURES,
         'type': ['local' if i <= 93 else 'aggregated' for i in range(1, 166)],
