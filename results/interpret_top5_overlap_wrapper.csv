@@ -1,0 +1,8 @@
+,GraphSAGE IG (TP),GraphSAGE IG (FP),RF Impurity,RF Permutation,RF SHAP,A3 filter,A3 embedded
+GraphSAGE IG (TP),5,3,3,3,2,3,4
+GraphSAGE IG (FP),3,5,2,2,1,2,5
+RF Impurity,3,2,5,3,4,2,5
+RF Permutation,3,2,3,5,3,4,5
+RF SHAP,2,1,4,3,5,2,5
+A3 filter,3,2,2,4,2,6,6
+A3 embedded,4,5,5,5,5,6,17

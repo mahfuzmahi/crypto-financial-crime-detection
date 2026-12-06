@@ -1,0 +1,6 @@
+method,local_feat_1_93,aggregate_feat_94_165
+GraphSAGE IG (TP),1.0,0.0
+GraphSAGE IG (FP),1.0,0.0
+RF Impurity,1.0,0.0
+RF Permutation,1.0,0.0
+RF SHAP,1.0,0.0

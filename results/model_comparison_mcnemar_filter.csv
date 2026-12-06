@@ -1,0 +1,3 @@
+model_a,model_b,seed,a_right_b_wrong,b_right_a_wrong,p_value,significant_at_0_05
+GraphSAGE,RandomForest,2,105,351,4.9126647809970354e-32,True
+GraphSAGE,HistGradientBoosting,2,270,317,0.05752157744246858,False

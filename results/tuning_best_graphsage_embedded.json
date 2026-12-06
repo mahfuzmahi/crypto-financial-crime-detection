@@ -1,0 +1,54 @@
+{
+  "features": "embedded",
+  "tuning_seed": 2525235,
+  "objective": "val PR-AUC (steps 30-34)",
+  "best_val_pr_auc": 0.976785563976454,
+  "best_params": {
+    "layers": 3,
+    "hidden": 128,
+    "dropout": 0.4935662306114275,
+    "lr": 0.005241749859224146,
+    "wd": 0.00013450081876263743,
+    "aggr": "mean",
+    "norm": "none"
+  },
+  "best_epoch": 169,
+  "n_trials": 50,
+  "n_complete": 23,
+  "n_pruned": 27,
+  "total_wall_clock_s": 4847.300000000001,
+  "search_space": {
+    "layers": [
+      1,
+      2,
+      3
+    ],
+    "hidden": [
+      32,
+      64,
+      128,
+      256
+    ],
+    "dropout": [
+      0.2,
+      0.8
+    ],
+    "lr": [
+      0.001,
+      0.01
+    ],
+    "wd": [
+      1e-05,
+      0.01
+    ],
+    "aggr": [
+      "mean",
+      "max"
+    ],
+    "norm": [
+      "batch",
+      "layer",
+      "none"
+    ]
+  }
+}
