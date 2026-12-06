@@ -13,6 +13,7 @@ from sklearn.metrics import precision_score, recall_score, f1_score, average_pre
 
 from src.config import PROCESSED_DATA_DIR, RESULTS_DIR, FIGURES_DIR, SEED
 from src.calibration import calibrate_and_evaluate, reliability_plot
+from src.graph_data import FEATURE_SET_NAMES
 
 #test split sub-periods: before and after the dark market shutdown at step 43
 TEST_PERIODS = {'35_42': (35, 42), '43_49': (43, 49)}
@@ -202,7 +203,12 @@ def main(args):
         print(f"\nCalibration (chosen by 5-fold CV Brier on val: {chosen})")
         print(cal_df[cols].to_string(index=False, float_format=lambda v: f'{v:.4f}'))
         chosen_row = cal_df[cal_df.method == chosen].iloc[0]
-        calibration = dict(method=chosen, params=fitted[chosen].params(),
+        params = fitted[chosen].params()
+        #isotonic: store the fitted step function so predict.py can rebuild it
+        if chosen == 'isotonic':
+            iso = fitted[chosen].iso
+            params.update(x=iso.X_thresholds_.tolist(), y=iso.y_thresholds_.tolist())
+        calibration = dict(method=chosen, params=params,
                            threshold=float(chosen_row['val_threshold']))
 
     #Saved model for interpretability (GNNExplainer) and the Streamlit demo
@@ -241,7 +247,7 @@ def main(args):
 
 def parse_args(argv=None):
     p = argparse.ArgumentParser()
-    p.add_argument('--features', choices=['local', 'all'], default='all')
+    p.add_argument('--features', choices=FEATURE_SET_NAMES, default='all')
     p.add_argument('--seed', type=int, default=SEED)
 
     #model and optimiser

@@ -9,6 +9,7 @@ import matplotlib.pyplot as plt
 
 from src.config import RESULTS_DIR, FIGURES_DIR, SEED
 from src.graph_sage import train, parse_args as sage_args
+from src.graph_data import FEATURE_SET_NAMES
 
 #Search space from the Intermediate Progress Report II
 SEARCH_SPACE = {
@@ -117,7 +118,7 @@ def save_outputs(study, features, seed):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument('--features', choices=['local', 'all'], default='all')
+    p.add_argument('--features', choices=FEATURE_SET_NAMES, default='all')
     p.add_argument('--trials', type=int, default=50) #total trials for this study, counting earlier runs
     p.add_argument('--seed', type=int, default=SEED) #one fixed seed for all trials
     p.add_argument('--epochs', type=int, default=300)

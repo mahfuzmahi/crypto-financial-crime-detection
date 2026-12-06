@@ -58,9 +58,10 @@ def calibrate(margin, cfg):
         prob = expit(margin / p['T'])
     elif cal['method'] == 'uncalibrated':
         prob = expit(margin)
+    elif cal['method'] == 'isotonic':
+        prob = np.interp(margin, p['x'], p['y'])
     else:
-        raise ValueError(f"'{cal['method']}' calibration can't be rebuilt from saved parameters, "
-                         f"use a model whose calibration is platt or temperature")
+        raise ValueError(f"Unknown calibration method '{cal['method']}")
     return prob, cal['threshold']
 
 

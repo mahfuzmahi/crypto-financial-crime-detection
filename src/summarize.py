@@ -4,6 +4,7 @@ import argparse
 import pandas as pd
 
 from src.config import RESULTS_DIR
+from src.graph_data import FEATURE_SET_NAMES
 
 METRICS = ['precision', 'recall', 'f1', 'pr_auc', 'threshold', 'fp', 'fn', 'best_val_pr_auc',
            'f1_35_42', 'f1_43_49', 'pr_auc_35_42', 'pr_auc_43_49', 'train_time_s', 'best_epoch']
@@ -23,7 +24,7 @@ def mean_std(df, cols, by=None):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument('--features', choices=['local', 'all'], default='all')
+    p.add_argument('--features', choices=FEATURE_SET_NAMES, default='all')
     p.add_argument('--tag', required=True)
     args = p.parse_args()
 
