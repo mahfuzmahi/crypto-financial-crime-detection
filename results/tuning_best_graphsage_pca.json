@@ -1,0 +1,54 @@
+{
+  "features": "pca",
+  "tuning_seed": 2525235,
+  "objective": "val PR-AUC (steps 30-34)",
+  "best_val_pr_auc": 0.9810925198111627,
+  "best_params": {
+    "layers": 3,
+    "hidden": 128,
+    "dropout": 0.5330887494282959,
+    "lr": 0.00791170271841318,
+    "wd": 0.0014240695960510462,
+    "aggr": "mean",
+    "norm": "layer"
+  },
+  "best_epoch": 107,
+  "n_trials": 50,
+  "n_complete": 26,
+  "n_pruned": 24,
+  "total_wall_clock_s": 7473.099999999999,
+  "search_space": {
+    "layers": [
+      1,
+      2,
+      3
+    ],
+    "hidden": [
+      32,
+      64,
+      128,
+      256
+    ],
+    "dropout": [
+      0.2,
+      0.8
+    ],
+    "lr": [
+      0.001,
+      0.01
+    ],
+    "wd": [
+      1e-05,
+      0.01
+    ],
+    "aggr": [
+      "mean",
+      "max"
+    ],
+    "norm": [
+      "batch",
+      "layer",
+      "none"
+    ]
+  }
+}

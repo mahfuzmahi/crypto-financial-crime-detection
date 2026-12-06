@@ -1,0 +1,38 @@
+{
+  "args": {
+    "features": "wrapper",
+    "seed": 2,
+    "layers": 3,
+    "hidden": 256,
+    "dropout": 0.6787014617647884,
+    "norm": "none",
+    "aggr": "mean",
+    "lr": 0.008705337473753282,
+    "wd": 4.330177982588138e-05,
+    "epochs": 300,
+    "patience": 30,
+    "scaler": "quantile",
+    "clip": null,
+    "no_class_weights": false,
+    "no_edges": false,
+    "tag": "tuned",
+    "val_only": false,
+    "no_calibration": false,
+    "save_model": true
+  },
+  "hidden_dims": [
+    256,
+    128,
+    64
+  ],
+  "in_dim": 20,
+  "uncalibrated_threshold": 0.926072359085083,
+  "calibration": {
+    "method": "platt",
+    "params": {
+      "a": 0.844519822609184,
+      "b": -2.3588009139866437
+    },
+    "threshold": 0.4442408207445392
+  }
+}

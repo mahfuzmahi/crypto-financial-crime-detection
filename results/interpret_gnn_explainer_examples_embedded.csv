@@ -1,0 +1,5 @@
+kind,txId,time_step,degree,subgraph_nodes,subgraph_edges,important_edges,top_features
+tp,12795391,41,1,16,30,10,"feat_163, feat_142, feat_157, feat_58, feat_160"
+tp,151187053,39,1,12,22,5,"feat_144, feat_5, feat_2, feat_53, feat_76"
+fp,65470419,47,1,14,26,2,"feat_5, feat_144, feat_163, feat_76, feat_2"
+fp,105422234,44,1,6,10,4,"feat_163, feat_2, feat_5, feat_144, feat_52"

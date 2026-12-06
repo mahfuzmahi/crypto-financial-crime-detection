@@ -61,7 +61,7 @@ def calibrate(margin, cfg):
     elif cal['method'] == 'isotonic':
         prob = np.interp(margin, p['x'], p['y'])
     else:
-        raise ValueError(f"Unknown calibration method '{cal['method']}")
+        raise ValueError(f"Unknown calibration method '{cal['method']}'")
     return prob, cal['threshold']
 
 
