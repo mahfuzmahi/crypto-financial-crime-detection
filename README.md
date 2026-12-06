@@ -21,6 +21,9 @@ Detecting Illicit Bitcoin Transactions in the Elliptic Dataset using baseline mo
 |  |--feature_selection.py
 |  |--feature_extraction.py
 |  |--feature_evaluation.py
+|  |--tune.py
+|  |--calibration.py
+|  |--summarize.py
 |--requirements.txt
 |--README.md
 ```
@@ -78,7 +81,25 @@ python -m src.graph_sage --features local --seed 2525235 --dropout 0 --tag no_dr
 python -m src.graph_sage --features local --seed 2525235 --wd 0 --tag no_wd
 python -m src.graph_sage --features local --seed 2525235 --patience 300 --tag no_earlystop
 ```
-Other options: `--layers`, `--hidden`, `--lr`, `--epochs`, `--scaler {quantile,standard}`, `--clip`, `--no-class-weights`, `--no-edges`. Run `python -m src.graph_sage --help` for the full list
+Other options: `--layers`, `--aggr {mean,max}`, `--hidden`, `--lr`, `--epochs`, `--scaler {quantile,standard}`, `--clip`, `--no-class-weights`, `--no-edges`. Run `python -m src.graph_sage --help` for the full list
+
+### Hyperparameter Tuning (validation only)
+Optuna TPE search over layers, hidden units, dropout, learning rate, weight decay, aggregator and normalization (BatchNorm / LayerNorm / none).
+Each trial trains on steps 1-29 and is scored by validation PR-AUC (steps 30-34); the test set is never evaluated. The study is saved to `results/optuna_graphsage_{features}.db`, so re-running the same command resumes it.
+```
+caffeinate -i python -m src.tune --features local --trials 50
+caffeinate -i python -m src.tune --features all --trials 50
+python -m src.tune --features all --summary-only      #rebuild tables/plot from the saved study
+```
+The tuner prints the final commands with the best settings. Run them for 3 seeds, then summarize:
+```
+python -m src.graph_sage --features all --seed 1 <best flags> --tag tuned --save-model   #repeat for seeds 2 and 3
+python -m src.summarize --features all --tag tuned
+```
+
+### Calibration
+Every full run (not `--val-only`) fits temperature scaling, Platt scaling and isotonic regression on the validation logits, picks one by 5-fold CV Brier score on validation (simplest method within 2% of the best), and reports all of them on test in the same single evaluation. `--no-calibration` turns it off.
+`--save-model` writes the weights plus the chosen calibrator and threshold to `results/models/` for the Streamlit demo and GNNExplainer.
 
 ## Outputs
 Results are saved in the following locations:
@@ -92,6 +113,12 @@ results/graphsage_history_{features}_s{seed}[_{tag}].csv
 reports/figures/12_*
 reports/figures/13_*
 results/experiment_rf_embeddings_{features}_s{seed}.csv
+results/graphsage_calibration_{features}_s{seed}[_{tag}].csv
+reports/figures/14_* (reliability diagrams)
+results/tuning_trials_graphsage_{features}.csv, tuning_best_graphsage_{features}.json, tuning_by_{norm,aggr,layers}_graphsage_{features}.csv
+reports/figures/15_* (tuning history)
+results/summary_graphsage_{features}_{tag}.csv, summary_calibration_{features}_{tag}.csv
+results/models/graphsage_{run}.pt + .json
 data/processed/cleaning
 data/processed/aligned/transformation, selection, extraction
 ```
