@@ -3,6 +3,9 @@ Detecting Illicit Bitcoin Transactions in the Elliptic Dataset using baseline mo
 
 ## Repository Structure
 ```
+|--app/
+|  |--load.py
+|  |--main.py
 |--data/
 |  |-- raw/
 |  |-- processed/
@@ -100,6 +103,14 @@ python -m src.summarize --features all --tag tuned
 ### Calibration
 Every full run (not `--val-only`) fits temperature scaling, Platt scaling and isotonic regression on the validation logits, picks one by 5-fold CV Brier score on validation (simplest method within 2% of the best), and reports all of them on test in the same single evaluation. `--no-calibration` turns it off.
 `--save-model` writes the weights plus the chosen calibrator and threshold to `results/models/` for the Streamlit demo and GNNExplainer.
+
+### Streamlit App
+Build the graph first if you haven't, then run from the **repository root**:
+```
+python -m src.graph_data --features all
+python -m streamlit run app/main.py
+```
+Random Forest and HistGradientBoosting are trained on steps 1-29 when the app opens and their thresholds are picked on validation, GraphSAGE is loaded from `results/models/graphsage_all_s3_tuned`
 
 ## Outputs
 Results are saved in the following locations:
