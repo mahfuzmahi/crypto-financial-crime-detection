@@ -133,3 +133,9 @@ results/models/graphsage_{run}.pt + .json
 data/processed/cleaning
 data/processed/aligned/transformation, selection, extraction
 ```
+## Additional Materials
+Some files that provide more details about our data and analysis have also been added.
+
+The `statistics/` folder contains the full data dictionary, descriptive statistics and correlation matrix.
+
+All distribution plots can be found in `reports/figures/Appendix_Distributions.pdf`.
