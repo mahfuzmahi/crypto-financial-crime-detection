@@ -161,7 +161,7 @@ def make_plots(df, labeled, timeSeries, corr_label):
     plt.close()
 
     plt.figure() #Distribution of top feature
-    df[top].plot(kind='hist', bins=100)
+    plt.hist(df[top].to_numpy(), bins=np.linspace(df[top].min(), df[top].max(), 101))
     plt.yscale('log')
     plt.axvline(df[top].median(), color='black', linestyle='--', label=f'Median = {df[top].median():.2f}')
     plt.title("Distribution of Top Feature")
@@ -205,7 +205,7 @@ def make_plots(df, labeled, timeSeries, corr_label):
     #Top feature distribution
     labeled.boxplot(column=top, by='class_name')
     plt.suptitle('')
-    plt.title(f'Boxplot of Class Statistics')
+    plt.title(f'Distribution of {top} by Transaction Class')
     plt.xlabel('Class')
     plt.ylabel(f'{top} (standardised)')
     plt.tight_layout()
@@ -213,7 +213,11 @@ def make_plots(df, labeled, timeSeries, corr_label):
     plt.close()
 
     #Top vs second feature, colored by label
-    labeled.plot(kind='scatter', x=top, y=second, c='label', alpha=0.3, colormap='coolwarm')
+    plt.figure()
+    for cls, color in [('licit', 'blue'), ('illicit', 'red')]:
+        subset = labeled[labeled['class_name'] == cls]
+        plt.scatter(subset[top], subset[second],c=color, alpha=0.3, s=8, label=cls)
+    plt.legend(title='Class')
     plt.title(f'Label Correlated Features: {top} vs {second}')
     plt.xlabel(top)
     plt.ylabel(second)
@@ -230,11 +234,44 @@ def make_plots(df, labeled, timeSeries, corr_label):
     plt.savefig(FIGURES_DIR / '10_Clustering.png', dpi=150, bbox_inches='tight')
     plt.close()
 
-    plt.figure() #Correlation matrix of 30 most label-correlated features
-    sns.heatmap(labeled[corr_label.index[:30]].corr(), cmap='coolwarm', center=0)
+    plt.figure(figsize=(12, 10))
+    sns.heatmap(labeled[corr_label.index[:30]].corr(),cmap='coolwarm', center=0,xticklabels=1, yticklabels=1)
+    plt.xticks(rotation=90)
+    plt.yticks(rotation=0)
     plt.title('Correlation Among 30 Most Label-Correlated Features')
     plt.tight_layout()
     plt.savefig(FIGURES_DIR / '11_Heatmap.png', dpi=150, bbox_inches='tight')
+    plt.close()
+
+    plt.figure()
+    sns.violinplot(data=labeled, x='class_name',y=top, cut=0)
+    plt.title(f'Distribution of {top} by Class')
+    plt.xlabel('Class')
+    plt.ylabel(top)
+    plt.tight_layout()
+    plt.savefig(FIGURES_DIR / '12_Violin_Plot.png',dpi=150, bbox_inches='tight')
+    plt.close()
+
+    plt.figure()
+    plt.plot(timeSeries.index,timeSeries['illicit_rate'] * 100)
+    plt.axvline(43, color='red', linestyle='--', label='Time step 43')
+    plt.title('Illicit Transaction Rate Over Time')
+    plt.xlabel('Time Step')
+    plt.ylabel('Illicit Rate Among Labeled Transactions (%)')
+    plt.legend()
+    plt.grid(alpha=0.3)
+    plt.tight_layout()
+    plt.savefig(FIGURES_DIR / 'Illicit_Rate_Over_Time.png',dpi=150, bbox_inches='tight')
+    plt.close()
+
+    samples = df.groupby('class_name').sample(n=3, random_state=SEED)
+    print(samples[['txId', 'time_step', 'feat_53','feat_89', 'class_name']].round(3).to_string(index=False))
+
+    plt.figure(figsize=(4, 10))
+    sns.heatmap(corr_label.head(30).to_frame('Class Label'),annot=True, fmt='.3f', cmap='coolwarm',center=0, vmin=-1, vmax=1)
+    plt.title('Feature-to-Target Correlation')
+    plt.tight_layout()
+    plt.savefig(FIGURES_DIR / 'Target_Heatmap.png', dpi=150)
     plt.close()
 
 def main():
